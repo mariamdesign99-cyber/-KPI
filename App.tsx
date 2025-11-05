@@ -6,6 +6,7 @@ import { Reports } from './pages/Reports.tsx';
 import { Settings } from './pages/Settings.tsx';
 import { GuidedTour, TourStep } from './components/GuidedTour.tsx';
 import { BrainCircuitIcon } from './components/icons.tsx';
+import { LoginScreen } from './pages/LoginScreen.tsx';
 
 
 export type Theme = 'light' | 'dark';
@@ -30,7 +31,14 @@ export type ChatMessage = {
     text: string;
 };
 
+const AUTH_KEY = 'kpi_app_auth_token';
+
 const App: React.FC = () => {
+    const [isAuthenticated, setIsAuthenticated] = useState(() => {
+        // Check sessionStorage on initial load
+        return sessionStorage.getItem(AUTH_KEY) === 'true';
+    });
+
     const [activeTab, setActiveTab] = useState('dashboard');
     const [theme, setTheme] = useState<Theme>(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
@@ -94,13 +102,18 @@ const App: React.FC = () => {
       },
     ];
 
+    const handleLoginSuccess = () => {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        setIsAuthenticated(true);
+    };
+
     useEffect(() => {
         // Automatically start tour on first visit
-        if (sessionStorage.getItem('hasSeenTour') !== 'true') {
+        if (isAuthenticated && sessionStorage.getItem('hasSeenTour') !== 'true') {
             setIsTourOpen(true);
             sessionStorage.setItem('hasSeenTour', 'true');
         }
-    }, []);
+    }, [isAuthenticated]);
 
     useEffect(() => {
         const root = window.document.documentElement;
@@ -173,6 +186,10 @@ const App: React.FC = () => {
                 return <Dashboard />;
         }
     };
+    
+    if (!isAuthenticated) {
+        return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
+    }
 
     return (
         <>

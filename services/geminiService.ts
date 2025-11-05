@@ -1,4 +1,5 @@
 
+
 import { GoogleGenAI } from "@google/genai";
 import { Kpi, ChatMessage } from "../App.tsx";
 import { AnalysisData } from "../components/KpiCard.tsx";
@@ -12,7 +13,9 @@ function getAiInstance(): GoogleGenAI {
         return aiInstance;
     }
 
-    const API_KEY = process.env.API_KEY;
+    // Vite exposes environment variables through `import.meta.env`
+    // and they must be prefixed with VITE_ for security reasons.
+    const API_KEY = import.meta.env.VITE_API_KEY;
 
     if (!API_KEY) {
         // This error will be caught by the calling function's try...catch block.
